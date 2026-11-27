@@ -173,7 +173,7 @@
 			}
 		};
 		const languageTags = { es: 'es-ES', en: 'en-US', zh: 'zh-CN' };
-		let currentLanguage = 'es';
+		let currentLanguage = localStorage.getItem('correoseguro-language') || 'es';
 		let speechEnabled = false;
 		let speechTimer;
 
@@ -183,6 +183,7 @@
 
 		function applyLanguage(language) {
 			currentLanguage = translations[language] ? language : 'es';
+			localStorage.setItem('correoseguro-language', currentLanguage);
 			document.documentElement.lang = languageTags[currentLanguage];
 			document.querySelectorAll('[data-i18n]').forEach((element) => {
 				element.textContent = translate(element.dataset.i18n);
@@ -331,7 +332,7 @@
 			const email = byId('login-email').value.trim();
 			showMessage('login-message', email && email.includes('@') ? translate('resetSent') : translate('enterEmail'), !email || !email.includes('@'));
 		});
-		applyLanguage('es');
+		applyLanguage(currentLanguage);
 	</script>
 </body>
 </html>

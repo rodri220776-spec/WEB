@@ -46,7 +46,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid rgba(25, 118, 83, .3)
 .topbar { display: flex; justify-content: space-between; align-items: center; gap: 20px; margin-bottom: 37px; }
 .breadcrumb { margin: 0 0 8px; color: var(--muted); font-size: 12px; }
 .topbar h1 { margin: 0; font: 400 38px/1.1 Georgia, serif; }
-.top-actions { display: flex; gap: 10px; align-items: center; }
+.top-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: flex-end; }
 .icon-button { display: grid; width: 42px; height: 42px; place-items: center; border: 1px solid var(--line); color: var(--green); background: var(--panel); cursor: pointer; }
 .icon-button:hover { border-color: var(--green); background: var(--mint); }
 .compose { display: flex; gap: 9px; align-items: center; padding: 12px 17px; border: 0; color: white; background: var(--green); cursor: pointer; font-size: 13px; font-weight: 700; }

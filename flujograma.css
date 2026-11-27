@@ -24,6 +24,7 @@ body {
 
 .flow-page { width: min(900px, calc(100% - 32px)); margin: auto; padding: 34px 0 55px; }
 .page-header { position: relative; max-width: 640px; margin: 0 auto 42px; text-align: center; }
+.page-header > .accessibility-tools { margin-bottom: 20px; }
 .back-link { position: absolute; top: 0; left: 0; color: var(--green); font-size: 12px; text-decoration: none; }
 .back-link:hover { text-decoration: underline; }
 .brand { display: inline-flex; gap: 9px; align-items: center; color: var(--green-dark); font-weight: 700; letter-spacing: .06em; }

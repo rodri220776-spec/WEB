@@ -3,90 +3,93 @@
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>CorreoSeguro | Flujograma</title>
+	<title data-i18n="title">CorreoSeguro | Flujograma</title>
 	<link rel="stylesheet" href="flujograma.css">
+	<link rel="stylesheet" href="accessibility.css">
 </head>
-<body>
+<body data-translation-page="flow">
 	<main class="flow-page">
 		<header class="page-header">
-			<a class="back-link" href="1.html">← Volver al acceso</a>
+			<div class="accessibility-tools"><label class="language-picker" for="language-select">Idioma</label><select id="language-select" aria-label="Idioma"><option value="es">Español (castellano)</option><option value="en">English</option><option value="zh">中文（普通话）</option></select><button id="speech-toggle" type="button" aria-pressed="false">Activar lectura en voz alta</button></div>
+			<a class="back-link" href="index.html" data-i18n="back">← Volver al acceso</a>
 			<div class="brand"><span class="brand-mark">✦</span> CorreoSeguro</div>
-			<p class="eyebrow">Documentación del sistema</p>
-			<h1>Flujo de control de acceso</h1>
-			<p class="intro">Recorrido que sigue una persona desde que entra al sistema hasta que accede a su página principal.</p>
+			<p class="eyebrow" data-i18n="eyebrow">Documentación del sistema</p>
+			<h1 data-i18n="heading">Flujo de control de acceso</h1>
+			<p class="intro" data-i18n="intro">Recorrido que sigue una persona desde que entra al sistema hasta que accede a su página principal.</p>
 		</header>
 
-		<section class="flowchart" aria-label="Flujograma del control de acceso">
+		<section class="flowchart" aria-label="Flujograma del control de acceso" data-i18n-aria-label="aria">
 			<article class="flow-node start">
 				<span class="node-number">01</span>
 				<span class="node-icon">◉</span>
-				<h2>Inicio</h2>
-				<p>La persona abre <strong>1.html</strong>.</p>
+				<h2 data-i18n="start">Inicio</h2>
+				<p><span data-i18n="openLogin">La persona abre</span> <strong>index.html</strong>.</p>
 			</article>
-			<div class="connector"><span>↓</span><small>continuar</small></div>
+			<div class="connector"><span>↓</span><small data-i18n="continue">continuar</small></div>
 
 			<article class="flow-node action">
 				<span class="node-number">02</span>
 				<span class="node-icon">↪</span>
-				<h2>Elegir una opción</h2>
-				<div class="choice-list"><span>Iniciar sesión</span><span>Crear cuenta</span></div>
+				<h2 data-i18n="choose">Elegir una opción</h2>
+				<div class="choice-list"><span data-i18n="login">Iniciar sesión</span><span data-i18n="create">Crear cuenta</span></div>
 			</article>
-			<div class="connector"><span>↓</span><small>si crea una cuenta</small></div>
+			<div class="connector"><span>↓</span><small data-i18n="ifCreatesAccount">si crea una cuenta</small></div>
 
 			<article class="flow-node action">
 				<span class="node-number">03</span>
 				<span class="node-icon">✎</span>
-				<h2>Completar registro</h2>
-				<p>Nombre, correo electrónico y contraseña de mínimo 8 caracteres.</p>
+				<h2 data-i18n="register">Completar registro</h2>
+				<p data-i18n="registerFields">Nombre, correo electrónico y contraseña de mínimo 8 caracteres.</p>
 			</article>
-			<div class="connector"><span>↓</span><small>datos correctos</small></div>
+			<div class="connector"><span>↓</span><small data-i18n="correct">datos correctos</small></div>
 
 			<article class="flow-node decision">
 				<span class="node-number">04</span>
 				<span class="node-icon">?</span>
-				<h2>¿Datos válidos?</h2>
-				<div class="branches"><span class="no">No: mostrar error</span><span class="yes">Sí: guardar cuenta</span></div>
+				<h2 data-i18n="valid">¿Datos válidos?</h2>
+				<div class="branches"><span class="no" data-i18n="showError">No: mostrar error</span><span class="yes" data-i18n="saveAccount">Sí: guardar cuenta</span></div>
 			</article>
-			<div class="connector"><span>↓</span><small>sí</small></div>
+			<div class="connector"><span>↓</span><small data-i18n="yes">sí</small></div>
 
 			<article class="flow-node action">
 				<span class="node-number">05</span>
 				<span class="node-icon">✉</span>
-				<h2>Confirmar correo</h2>
-				<p>Se genera un código de 6 dígitos para verificar la dirección.</p>
+				<h2 data-i18n="confirm">Confirmar correo</h2>
+				<p data-i18n="codeDescription">Se genera un código de 6 dígitos para verificar la dirección.</p>
 			</article>
-			<div class="connector"><span>↓</span><small>código enviado</small></div>
+			<div class="connector"><span>↓</span><small data-i18n="codeSent">código enviado</small></div>
 
 			<article class="flow-node decision">
 				<span class="node-number">06</span>
 				<span class="node-icon">?</span>
-				<h2>¿Código correcto?</h2>
-				<div class="branches"><span class="no">No: reenviar código</span><span class="yes">Sí: activar cuenta</span></div>
+				<h2 data-i18n="codeValid">¿Código correcto?</h2>
+				<div class="branches"><span class="no" data-i18n="resend">No: reenviar código</span><span class="yes" data-i18n="activateAccount">Sí: activar cuenta</span></div>
 			</article>
-			<div class="connector"><span>↓</span><small>cuenta activa</small></div>
+			<div class="connector"><span>↓</span><small data-i18n="accountActive">cuenta activa</small></div>
 
 			<article class="flow-node action login-step">
 				<span class="node-number">07</span>
 				<span class="node-icon">🔒</span>
-				<h2>Iniciar sesión</h2>
-				<p>Se comprueban el correo y la contraseña guardados localmente.</p>
+				<h2 data-i18n="signIn">Iniciar sesión</h2>
+				<p data-i18n="checkCredentials">Se comprueban el correo y la contraseña guardados localmente.</p>
 			</article>
-			<div class="connector"><span>↓</span><small>credenciales correctas</small></div>
+			<div class="connector"><span>↓</span><small data-i18n="credentialsCorrect">credenciales correctas</small></div>
 
 			<article class="flow-node finish">
 				<span class="node-number">08</span>
 				<span class="node-icon">✓</span>
-				<h2>Acceso concedido</h2>
-				<p>Se crea la sesión y se abre <strong>2.html</strong>, la página principal.</p>
-				<a href="2.html">Ver página principal →</a>
+				<h2 data-i18n="granted">Acceso concedido</h2>
+				<p><span data-i18n="createSession">Se crea la sesión y se abre</span> <strong>2.html</strong>, <span data-i18n="homePage">la página principal.</span></p>
+				<a href="2.html" data-i18n="viewHome">Ver página principal →</a>
 			</article>
 		</section>
 
 		<footer class="legend">
-			<span><i class="legend-dot green"></i>Acción</span>
-			<span><i class="legend-dot yellow"></i>Decisión</span>
-			<span><i class="legend-dot dark"></i>Inicio / final</span>
+			<span><i class="legend-dot green"></i><span data-i18n="legendAction">Acción</span></span>
+			<span><i class="legend-dot yellow"></i><span data-i18n="decision">Decisión</span></span>
+			<span><i class="legend-dot dark"></i><span data-i18n="startEnd">Inicio / final</span></span>
 		</footer>
 	</main>
+	<script src="accessibility.js"></script>
 </body>
 </html>

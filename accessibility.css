@@ -1,0 +1,48 @@
+.accessibility-tools {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	align-items: center;
+	justify-content: flex-end;
+}
+
+.accessibility-tools label {
+	margin: 0;
+	font-size: 11px;
+}
+
+.accessibility-tools select,
+.accessibility-tools button {
+	min-height: 36px;
+	padding: 7px 10px;
+	border: 1px solid var(--line, #dce4da);
+	border-radius: 7px;
+	font: 12px 'Trebuchet MS', Arial, sans-serif;
+}
+
+.accessibility-tools select {
+	color: var(--ink, #18221d);
+	background: var(--panel, #fff);
+}
+
+.accessibility-tools button {
+	color: var(--green-dark, #10563b);
+	background: var(--panel, #fff);
+	cursor: pointer;
+}
+
+.accessibility-tools button:hover,
+.accessibility-tools button[aria-pressed="true"] {
+	border-color: var(--green, #197653);
+	background: var(--mint, #dcefe1);
+}
+
+.accessibility-tools select:focus-visible,
+.accessibility-tools button:focus-visible {
+	outline: 3px solid rgba(25, 118, 83, .25);
+	outline-offset: 2px;
+}
+
+@media (max-width: 600px) {
+	.accessibility-tools { justify-content: flex-start; }
+}
