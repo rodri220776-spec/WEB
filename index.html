@@ -1,74 +1,247 @@
 <!DOCTYPE html>
-<htmhttp://localhost:3000l lang="es">
+<html lang="es">
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>CoorreoSeguro | Control de acceso</title>
+	<title>CorreoSeguro | Acceso a tu correo</title>
 	<link rel="stylesheet" href="1.css">
 </head>
 <body>
 	<main class="shell">
-		<section class="access-card" aria-label="Control de acceso">
-			<aside class="intro">
-				<div class="brand"><span class="brand-mark">✦</span> CoorreoSeguro</div>
+		<div class="accessibility-tools">
+			<label class="language-picker" for="language-select" data-i18n="languageLabel">Idioma</label>
+			<select id="language-select" aria-label="Idioma">
+				<option value="es">Español (castellano)</option>
+				<option value="en">English</option>
+				<option value="zh">中文（普通话）</option>
+			</select>
+			<button id="speech-toggle" class="speech-toggle" type="button" aria-pressed="false" data-i18n="speechOff">Activar lectura en voz alta</button>
+		</div>
+		<section class="access-card" id="access-card" aria-label="Control de acceso">
+			<aside class="intro" id="intro-panel">
+				<div class="brand"><span class="brand-mark">✦</span> CorreoSeguro</div>
 				<div class="intro-copy">
-					<p class="eyebrow">Tu espacio, protegido</p>
-					<h1>Entra con tranquilidad.</h1>
-					<p>Un acceso sencillo para mantener tus conversaciones y tu información justo donde deben estar.</p>
+					<p class="eyebrow" data-i18n="eyebrow">Tu correo, bajo control</p>
+					<h1 data-i18n="heroTitle">Un espacio claro para cada conversación.</h1>
+					<p data-i18n="heroDescription">Accede a tu bandeja, organiza tus mensajes y mantén tu cuenta protegida desde un solo lugar.</p>
+					<ul class="feature-list" id="feature-list" aria-label="Ventajas de CorreoSeguro">
+						<li><span>01</span><div><strong data-i18n="feature1Title">Acceso verificado</strong><small data-i18n="feature1Description">Confirma tu correo para cuidar tu cuenta.</small></div></li>
+						<li><span>02</span><div><strong data-i18n="feature2Title">Todo en su sitio</strong><small data-i18n="feature2Description">Consulta mensajes, enviados y archivados.</small></div></li>
+						<li><span>03</span><div><strong data-i18n="feature3Title">Tú tienes el control</strong><small data-i18n="feature3Description">Gestiona tu cuenta desde un espacio privado.</small></div></li>
+					</ul>
 				</div>
-				<div class="secure-note"><span>✓</span> Conexión privada y protegida</div>
+				<div class="secure-note"><span>✓</span> <span data-i18n="secureNote">Un acceso sencillo. Una experiencia más ordenada.</span></div>
 			</aside>
 
 			<section class="form-side">
 				<div class="form-heading">
-					<h2 id="form-title">Bienvenido de nuevo</h2>
-					<p id="form-subtitle">Accede a tu cuenta para continuar.</p>
+					<h2 id="form-title" data-i18n="welcomeTitle">Bienvenido de nuevo</h2>
+					<p id="form-subtitle" data-i18n="loginSubtitle">Accede a tu cuenta para continuar.</p>
 				</div>
-				<nav class="tabs" aria-label="Tipo de acceso">
-					<button class="tab active" type="button" data-tab="login">Iniciar sesión</button>
-					<button class="tab" type="button" data-tab="register">Crear cuenta</button>
+				<nav class="tabs" id="access-tabs" aria-label="Tipo de acceso">
+					<button class="tab active" type="button" data-tab="login" data-i18n="loginTab">Iniciar sesión</button>
+					<button class="tab" type="button" data-tab="register" data-i18n="registerTab">Crear cuenta</button>
 				</nav>
 
 				<div id="login-panel" class="form-panel">
 					<form id="login-form" novalidate>
-						<div class="field"><label for="login-email">Correo electrónico</label><input id="login-email" name="email" type="email" autocomplete="email" placeholder="tu@correo.com" required></div>
-						<div class="field"><label for="login-password">Contraseña</label><div class="password-wrap"><input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Tu contraseña" required><button class="toggle-password" type="button" aria-label="Mostrar contraseña">◉</button></div></div>
-						<div class="form-row"><label class="check"><input type="checkbox" name="remember"> Recordarme</label><button class="link" id="forgot-button" type="button">¿Olvidaste tu contraseña?</button></div>
+						<div class="field"><label for="login-email" data-i18n="emailLabel">Correo electrónico</label><input id="login-email" name="email" type="email" autocomplete="email" placeholder="tu@correo.com" required></div>
+						<div class="field"><label for="login-password" data-i18n="passwordLabel">Contraseña</label><div class="password-wrap"><input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Tu contraseña" data-i18n-placeholder="passwordPlaceholder" required><button class="toggle-password" type="button" aria-label="Mostrar contraseña" data-i18n-aria-label="showPassword">◉</button></div></div>
+						<div class="form-row"><label class="check"><input type="checkbox" name="remember"> <span data-i18n="remember">Recordarme</span></label><button class="link" id="forgot-button" type="button" data-i18n="forgotPassword">¿Olvidaste tu contraseña?</button></div>
 						<p class="message" id="login-message" role="alert"></p>
-						<button class="primary" type="submit">Entrar a mi cuenta</button>
+						<button class="primary" type="submit" data-i18n="loginSubmit">Entrar a mi cuenta</button>
 					</form>
-					<p class="fine-print">Al continuar aceptas nuestros <a href="#">términos de uso</a> y <a href="#">política de privacidad</a>.</p>
+					<p class="fine-print"><span data-i18n="termsPrefix">Al continuar aceptas nuestros</span> <a href="#" data-i18n="terms">términos de uso</a> <span data-i18n="termsJoin">y</span> <a href="#" data-i18n="privacy">política de privacidad</a>.</p>
 				</div>
 
 				<div id="register-panel" class="form-panel" hidden>
 					<form id="register-form" novalidate>
-						<div class="field"><label for="register-name">Nombre completo</label><input id="register-name" name="name" type="text" autocomplete="name" placeholder="Tu nombre" required></div>
-						<div class="field"><label for="register-email">Correo electrónico</label><input id="register-email" name="email" type="email" autocomplete="email" placeholder="tu@correo.com" required></div>
-						<div class="field"><label for="register-password">Crea una contraseña</label><div class="password-wrap"><input id="register-password" name="password" type="password" autocomplete="new-password" placeholder="Mínimo 8 caracteres" required minlength="8"><button class="toggle-password" type="button" aria-label="Mostrar contraseña">◉</button></div></div>
+						<div class="field"><label for="register-name" data-i18n="nameLabel">Nombre completo</label><input id="register-name" name="name" type="text" autocomplete="name" placeholder="Tu nombre" data-i18n-placeholder="namePlaceholder" required></div>
+						<div class="field"><label for="register-email" data-i18n="emailLabel">Correo electrónico</label><input id="register-email" name="email" type="email" autocomplete="email" placeholder="tu@correo.com" required></div>
+						<div class="field"><label for="register-password" data-i18n="createPassword">Crea una contraseña</label><div class="password-wrap"><input id="register-password" name="password" type="password" autocomplete="new-password" placeholder="Mínimo 8 caracteres" data-i18n-placeholder="passwordMinPlaceholder" required minlength="8"><button class="toggle-password" type="button" aria-label="Mostrar contraseña" data-i18n-aria-label="showPassword">◉</button></div></div>
 						<p class="message" id="register-message" role="alert"></p>
-						<button class="primary" type="submit">Crear mi cuenta</button>
+						<button class="primary" type="submit" data-i18n="registerSubmit">Crear mi cuenta</button>
 					</form>
-					<p class="fine-print">Te enviaremos un código de confirmación a tu correo.</p>
+					<p class="fine-print" data-i18n="registerNote">Te enviaremos un código de confirmación a tu correo.</p>
 				</div>
 
 				<div id="verification-panel" class="form-panel verification" hidden>
 					<div class="mail-icon">✉</div>
-					<h3>Confirma tu correo</h3>
-					<p>Hemos enviado un código de 6 dígitos a<br><span class="email-badge" id="verification-email"></span></p>
+					<h3 data-i18n="verifyTitle">Confirma tu correo</h3>
+					<p><span data-i18n="verifyDescription">Hemos enviado un código de 6 dígitos a</span><br><span class="email-badge" id="verification-email"></span></p>
 					<form id="verification-form" novalidate>
-						<label for="verification-code">Código de confirmación</label>
+						<label for="verification-code" data-i18n="codeLabel">Código de confirmación</label>
 						<input class="code-input" id="verification-code" type="text" inputmode="numeric" maxlength="6" placeholder="000000" required>
 						<p class="message" id="verification-message" role="alert"></p>
-						<button class="primary" type="submit">Confirmar correo</button>
+						<button class="primary" type="submit" data-i18n="confirmEmail">Confirmar correo</button>
 					</form>
-					<button class="secondary" id="resend-button" type="button">Reenviar código</button>
+					<button class="secondary" id="resend-button" type="button" data-i18n="resendCode">Reenviar código</button>
 				</div>
+				<a class="admin-entry" href="database.html"><span aria-hidden="true">↗</span> <span data-i18n="adminAccess">Acceso de administración</span> <small data-i18n="adminNote">Solo personal autorizado</small></a>
 			</section>
 		</section>
 	</main>
 
 	<script>
-		const api = (path, options = {}) => fetch('/api' + path, { headers: { 'Content-Type': 'application/json' }, ...options }).then(async (response) => { const data = await response.json(); if (!response.ok) throw new Error(data.error || 'No se pudo completar la operación.'); return data; });
+		const translations = {
+			es: {
+				languageLabel: 'Idioma', speechOff: 'Activar lectura en voz alta', speechOn: 'Desactivar lectura en voz alta',
+				eyebrow: 'Tu correo, bajo control', heroTitle: 'Un espacio claro para cada conversación.',
+				heroDescription: 'Accede a tu bandeja, organiza tus mensajes y mantén tu cuenta protegida desde un solo lugar.',
+				feature1Title: 'Acceso verificado', feature1Description: 'Confirma tu correo para cuidar tu cuenta.',
+				feature2Title: 'Todo en su sitio', feature2Description: 'Consulta mensajes, enviados y archivados.',
+				feature3Title: 'Tú tienes el control', feature3Description: 'Gestiona tu cuenta desde un espacio privado.',
+				secureNote: 'Un acceso sencillo. Una experiencia más ordenada.', welcomeTitle: 'Bienvenido de nuevo',
+				loginSubtitle: 'Accede a tu cuenta para continuar.', registerSubtitle: 'Regístrate en menos de un minuto.',
+				registerHeading: 'Crea tu espacio', verifyHeading: 'Un último paso',
+				verifySubtitle: 'Verifica tu dirección para activar tu cuenta.', loginTab: 'Iniciar sesión', registerTab: 'Crear cuenta',
+				emailLabel: 'Correo electrónico', passwordLabel: 'Contraseña', passwordPlaceholder: 'Tu contraseña',
+				showPassword: 'Mostrar contraseña', hidePassword: 'Ocultar contraseña', remember: 'Recordarme',
+				forgotPassword: '¿Olvidaste tu contraseña?', loginSubmit: 'Entrar a mi cuenta', termsPrefix: 'Al continuar aceptas nuestros',
+				terms: 'términos de uso', termsJoin: 'y', privacy: 'política de privacidad', nameLabel: 'Nombre completo',
+				namePlaceholder: 'Tu nombre', createPassword: 'Crea una contraseña', passwordMinPlaceholder: 'Mínimo 8 caracteres',
+				registerSubmit: 'Crear mi cuenta', registerNote: 'Te enviaremos un código de confirmación a tu correo.',
+				verifyTitle: 'Confirma tu correo', verifyDescription: 'Hemos enviado un código de 6 dígitos a',
+				codeLabel: 'Código de confirmación', confirmEmail: 'Confirmar correo', resendCode: 'Reenviar código',
+				adminAccess: 'Acceso de administración', adminNote: 'Solo personal autorizado',
+				invalidRegister: 'Completa los datos con un correo válido.', shortPassword: 'La contraseña debe tener al menos 8 caracteres.',
+				codeDemo: 'Código de prueba: ', checkEmail: 'Revisa tu correo para obtener el código.',
+				confirmed: 'Correo confirmado. Ya puedes iniciar sesión.', resendDemo: 'Nuevo código de prueba: ',
+				codeResent: 'Código reenviado.', sessionStarted: 'Sesión iniciada. Hola, {name}.',
+				resetSent: 'Si existe una cuenta con ese correo, recibirás instrucciones.',
+				enterEmail: 'Escribe primero tu correo electrónico.',
+				apiUnavailable: 'El servidor no devolvió una respuesta válida. Inícialo con «npm start» en la carpeta Tienda y abre http://localhost:3000.',
+				descriptions: { main: 'Formulario de acceso a CorreoSeguro', intro: 'Presentación de CorreoSeguro', features: 'Ventajas de CorreoSeguro', tabs: 'Tipo de acceso' }
+			},
+			en: {
+				languageLabel: 'Language', speechOff: 'Turn on read aloud', speechOn: 'Turn off read aloud',
+				eyebrow: 'Your email, under control', heroTitle: 'A clear space for every conversation.',
+				heroDescription: 'Access your inbox, organize your messages, and keep your account protected in one place.',
+				feature1Title: 'Verified access', feature1Description: 'Confirm your email to keep your account safe.',
+				feature2Title: 'Everything in its place', feature2Description: 'View inbox, sent, and archived messages.',
+				feature3Title: 'You are in control', feature3Description: 'Manage your account in a private space.',
+				secureNote: 'Simple access. A more organized experience.', welcomeTitle: 'Welcome back',
+				loginSubtitle: 'Sign in to your account to continue.', registerSubtitle: 'Create an account in less than a minute.',
+				registerHeading: 'Create your space', verifyHeading: 'One last step',
+				verifySubtitle: 'Verify your address to activate your account.', loginTab: 'Sign in', registerTab: 'Create account',
+				emailLabel: 'Email address', passwordLabel: 'Password', passwordPlaceholder: 'Your password',
+				showPassword: 'Show password', hidePassword: 'Hide password', remember: 'Remember me',
+				forgotPassword: 'Forgot your password?', loginSubmit: 'Sign in to my account', termsPrefix: 'By continuing, you accept our',
+				terms: 'terms of use', termsJoin: 'and', privacy: 'privacy policy', nameLabel: 'Full name',
+				namePlaceholder: 'Your name', createPassword: 'Create a password', passwordMinPlaceholder: 'At least 8 characters',
+				registerSubmit: 'Create my account', registerNote: 'We will send a confirmation code to your email.',
+				verifyTitle: 'Confirm your email', verifyDescription: 'We sent a 6-digit code to',
+				codeLabel: 'Confirmation code', confirmEmail: 'Confirm email', resendCode: 'Resend code',
+				adminAccess: 'Administration access', adminNote: 'Authorized personnel only',
+				invalidRegister: 'Enter the details with a valid email address.', shortPassword: 'Password must be at least 8 characters.',
+				codeDemo: 'Demo code: ', checkEmail: 'Check your email for the code.',
+				confirmed: 'Email confirmed. You can now sign in.', resendDemo: 'New demo code: ',
+				codeResent: 'Code resent.', sessionStarted: 'Signed in. Hello, {name}.',
+				resetSent: 'If an account exists for that email, you will receive instructions.',
+				enterEmail: 'Enter your email address first.',
+				apiUnavailable: 'The server did not return a valid response. Run “npm start” in the Tienda folder and open http://localhost:3000.',
+				descriptions: { main: 'CorreoSeguro sign-in form', intro: 'About CorreoSeguro', features: 'CorreoSeguro benefits', tabs: 'Sign-in options' }
+			},
+			zh: {
+				languageLabel: '语言', speechOff: '开启朗读', speechOn: '关闭朗读',
+				eyebrow: '轻松管理您的邮箱', heroTitle: '让每一次交流都清晰有序。',
+				heroDescription: '在同一处查看收件箱、整理邮件并保护您的账户。',
+				feature1Title: '安全验证', feature1Description: '验证邮箱以保护您的账户。',
+				feature2Title: '井井有条', feature2Description: '查看收件箱、已发送和已归档邮件。',
+				feature3Title: '由您掌控', feature3Description: '在私密空间管理您的账户。',
+				secureNote: '轻松登录，体验更有条理。', welcomeTitle: '欢迎回来',
+				loginSubtitle: '登录您的账户以继续。', registerSubtitle: '不到一分钟即可注册。',
+				registerHeading: '创建您的空间', verifyHeading: '最后一步',
+				verifySubtitle: '验证您的邮箱以激活账户。', loginTab: '登录', registerTab: '创建账户',
+				emailLabel: '电子邮箱', passwordLabel: '密码', passwordPlaceholder: '请输入密码',
+				showPassword: '显示密码', hidePassword: '隐藏密码', remember: '记住我',
+				forgotPassword: '忘记密码？', loginSubmit: '登录账户', termsPrefix: '继续即表示您同意我们的',
+				terms: '使用条款', termsJoin: '和', privacy: '隐私政策', nameLabel: '姓名',
+				namePlaceholder: '请输入姓名', createPassword: '创建密码', passwordMinPlaceholder: '至少 8 个字符',
+				registerSubmit: '创建账户', registerNote: '我们会向您的邮箱发送确认码。',
+				verifyTitle: '确认您的邮箱', verifyDescription: '我们已向以下地址发送 6 位确认码：',
+				codeLabel: '确认码', confirmEmail: '确认邮箱', resendCode: '重新发送确认码',
+				adminAccess: '管理员入口', adminNote: '仅限授权人员',
+				invalidRegister: '请填写完整信息并输入有效的邮箱地址。', shortPassword: '密码至少需要 8 个字符。',
+				codeDemo: '测试确认码：', checkEmail: '请查看邮箱中的确认码。',
+				confirmed: '邮箱已确认。现在可以登录。', resendDemo: '新的测试确认码：',
+				codeResent: '确认码已重新发送。', sessionStarted: '登录成功。你好，{name}。',
+				resetSent: '如果该邮箱对应账户，您将收到相关说明。',
+				enterEmail: '请先输入您的邮箱地址。',
+				apiUnavailable: '服务器未返回有效响应。请在 Tienda 文件夹中运行“npm start”，然后打开 http://localhost:3000。',
+				descriptions: { main: 'CorreoSeguro 登录表单', intro: 'CorreoSeguro 简介', features: 'CorreoSeguro 的优势', tabs: '登录选项' }
+			}
+		};
+		const languageTags = { es: 'es-ES', en: 'en-US', zh: 'zh-CN' };
+		let currentLanguage = 'es';
+		let speechEnabled = false;
+		let speechTimer;
+
+		function translate(key) {
+			return translations[currentLanguage][key];
+		}
+
+		function applyLanguage(language) {
+			currentLanguage = translations[language] ? language : 'es';
+			document.documentElement.lang = languageTags[currentLanguage];
+			document.querySelectorAll('[data-i18n]').forEach((element) => {
+				element.textContent = translate(element.dataset.i18n);
+			});
+			document.querySelectorAll('[data-i18n-placeholder]').forEach((element) => {
+				element.placeholder = translate(element.dataset.i18nPlaceholder);
+			});
+			document.querySelectorAll('[data-i18n-aria-label]').forEach((element) => {
+				element.setAttribute('aria-label', translate(element.dataset.i18nAriaLabel));
+			});
+			byId('language-select').value = currentLanguage;
+			byId('language-select').setAttribute('aria-label', translate('languageLabel'));
+			byId('speech-toggle').textContent = translate(speechEnabled ? 'speechOn' : 'speechOff');
+			byId('access-card').setAttribute('aria-label', translate('descriptions').main);
+			byId('intro-panel').setAttribute('aria-label', translate('descriptions').intro);
+			byId('feature-list').setAttribute('aria-label', translate('descriptions').features);
+			byId('access-tabs').setAttribute('aria-label', translate('descriptions').tabs);
+			if (!byId('verification-panel').hidden) {
+				byId('form-title').textContent = translate('verifyHeading');
+				byId('form-subtitle').textContent = translate('verifySubtitle');
+			} else {
+				const activeTab = byId('register-panel').hidden ? 'login' : 'register';
+				byId('form-title').textContent = translate(activeTab === 'login' ? 'welcomeTitle' : 'registerHeading');
+				byId('form-subtitle').textContent = translate(activeTab === 'login' ? 'loginSubtitle' : 'registerSubtitle');
+			}
+		}
+
+		function speakElement(element) {
+			if (!speechEnabled || !('speechSynthesis' in window)) return;
+			const associatedLabel = element.labels && element.labels.length ? element.labels[0].textContent : '';
+			const description = element.getAttribute('aria-label') || associatedLabel || element.innerText || element.textContent;
+			if (!description || !description.trim()) return;
+			window.clearTimeout(speechTimer);
+			speechTimer = window.setTimeout(() => {
+				window.speechSynthesis.cancel();
+				const utterance = new SpeechSynthesisUtterance(description.trim());
+				utterance.lang = languageTags[currentLanguage];
+				window.speechSynthesis.speak(utterance);
+			}, 250);
+		}
+
+		async function api(path, options = {}) {
+			let response;
+			try {
+				response = await fetch('/api' + path, { headers: { 'Content-Type': 'application/json' }, ...options });
+			} catch {
+				throw new Error(translate('apiUnavailable'));
+			}
+			const body = await response.text();
+			let data;
+			try {
+				data = body ? JSON.parse(body) : null;
+			} catch {
+				throw new Error(translate('apiUnavailable'));
+			}
+			if (!response.ok) throw new Error(data && data.error ? data.error : 'No se pudo completar la operación.');
+			if (!data || typeof data !== 'object') throw new Error(translate('apiUnavailable'));
+			return data;
+		}
 		const byId = (id) => document.getElementById(id);
 		let verificationCode = '';
 		let pendingEmail = '';
@@ -84,8 +257,8 @@
 			byId('login-panel').hidden = tab !== 'login';
 			byId('register-panel').hidden = tab !== 'register';
 			byId('verification-panel').hidden = true;
-			byId('form-title').textContent = tab === 'login' ? 'Bienvenido de nuevo' : 'Crea tu espacio';
-			byId('form-subtitle').textContent = tab === 'login' ? 'Accede a tu cuenta para continuar.' : 'Regístrate en menos de un minuto.';
+			byId('form-title').textContent = translate(tab === 'login' ? 'welcomeTitle' : 'registerHeading');
+			byId('form-subtitle').textContent = translate(tab === 'login' ? 'loginSubtitle' : 'registerSubtitle');
 		}
 
 		function openVerification(email, code = '') {
@@ -96,16 +269,34 @@
 			byId('register-panel').hidden = true;
 			byId('verification-panel').hidden = false;
 			document.querySelectorAll('.tab').forEach((button) => button.classList.remove('active'));
-			byId('form-title').textContent = 'Un último paso';
-			byId('form-subtitle').textContent = 'Verifica tu dirección para activar tu cuenta.';
-			showMessage('verification-message', verificationCode ? 'Código de prueba: ' + verificationCode : 'Revisa tu correo para obtener el código.');
+			byId('form-title').textContent = translate('verifyHeading');
+			byId('form-subtitle').textContent = translate('verifySubtitle');
+			showMessage('verification-message', verificationCode ? translate('codeDemo') + verificationCode : translate('checkEmail'));
 		}
 
+		byId('language-select').addEventListener('change', (event) => applyLanguage(event.target.value));
+		byId('speech-toggle').addEventListener('click', () => {
+			if (!('speechSynthesis' in window)) {
+				showMessage('login-message', currentLanguage === 'es' ? 'La lectura en voz alta no está disponible en este navegador.' : currentLanguage === 'en' ? 'Read aloud is not available in this browser.' : '此浏览器不支持朗读功能。', true);
+				return;
+			}
+			speechEnabled = !speechEnabled;
+			byId('speech-toggle').setAttribute('aria-pressed', String(speechEnabled));
+			byId('speech-toggle').textContent = translate(speechEnabled ? 'speechOn' : 'speechOff');
+			if (!speechEnabled) window.speechSynthesis.cancel();
+			else speakElement(byId('speech-toggle'));
+		});
+		document.addEventListener('pointerover', (event) => {
+			const target = event.target.closest('button, a, input, select, label, h1, h2, h3, p, li');
+			if (target && !target.contains(event.relatedTarget)) speakElement(target);
+		});
+		document.addEventListener('focusin', (event) => speakElement(event.target));
 		document.querySelectorAll('.tab').forEach((button) => button.addEventListener('click', () => switchTab(button.dataset.tab)));
 		document.querySelectorAll('.toggle-password').forEach((button) => button.addEventListener('click', () => {
 			const input = button.parentElement.querySelector('input');
 			input.type = input.type === 'password' ? 'text' : 'password';
-			button.setAttribute('aria-label', input.type === 'password' ? 'Mostrar contraseña' : 'Ocultar contraseña');
+			button.dataset.i18nAriaLabel = input.type === 'password' ? 'showPassword' : 'hidePassword';
+			button.setAttribute('aria-label', translate(button.dataset.i18nAriaLabel));
 		}));
 
 		byId('register-form').addEventListener('submit', async (event) => {
@@ -114,32 +305,33 @@
 			const name = form.get('name').trim(); 
 			const email = form.get('email').trim().toLowerCase();
 			const password = form.get('password');
-			if (!name || !email || !email.includes('@')) return showMessage('register-message', 'Completa los datos con un correo válido.', true);
-			if (password.length < 8) return showMessage('register-message', 'La contraseña debe tener al menos 8 caracteres.', true);
+			if (!name || !email || !email.includes('@')) return showMessage('register-message', translate('invalidRegister'), true);
+			if (password.length < 8) return showMessage('register-message', translate('shortPassword'), true);
 			try { const result = await api('/register', { method: 'POST', body: JSON.stringify({ name, email, password }) }); openVerification(email, result.demoCode); } catch (error) { showMessage('register-message', error.message, true); }
 		});
 
 		byId('verification-form').addEventListener('submit', async (event) => {
 			event.preventDefault();
 			const code = byId('verification-code').value.trim();
-			try { await api('/verify', { method: 'POST', body: JSON.stringify({ email: pendingEmail, code }) }); showMessage('verification-message', 'Correo confirmado. Ya puedes iniciar sesión.'); setTimeout(() => { switchTab('login'); byId('login-email').value = pendingEmail; }, 900); } catch (error) { showMessage('verification-message', error.message, true); }
+			try { await api('/verify', { method: 'POST', body: JSON.stringify({ email: pendingEmail, code }) }); showMessage('verification-message', translate('confirmed')); setTimeout(() => { switchTab('login'); byId('login-email').value = pendingEmail; }, 900); } catch (error) { showMessage('verification-message', error.message, true); }
 		});
 
 		byId('resend-button').addEventListener('click', async () => {
-			try { const result = await api('/resend-code', { method: 'POST', body: JSON.stringify({ email: pendingEmail }) }); verificationCode = result.demoCode || ''; showMessage('verification-message', verificationCode ? 'Nuevo código de prueba: ' + verificationCode : 'Código reenviado.'); } catch (error) { showMessage('verification-message', error.message, true); }
+			try { const result = await api('/resend-code', { method: 'POST', body: JSON.stringify({ email: pendingEmail }) }); verificationCode = result.demoCode || ''; showMessage('verification-message', verificationCode ? translate('resendDemo') + verificationCode : translate('codeResent')); } catch (error) { showMessage('verification-message', error.message, true); }
 		});
 
 		byId('login-form').addEventListener('submit', async (event) => {
 			event.preventDefault();
 			const form = new FormData(event.currentTarget);
 			const email = form.get('email').trim().toLowerCase();
-			try { const result = await api('/login', { method: 'POST', body: JSON.stringify({ email, password: form.get('password') }) }); showMessage('login-message', 'Sesión iniciada. Hola, ' + result.user.name + '.'); setTimeout(() => { window.location.href = '2.html'; }, 500); } catch (error) { showMessage('login-message', error.message, true); }
+			try { const result = await api('/login', { method: 'POST', body: JSON.stringify({ email, password: form.get('password') }) }); showMessage('login-message', translate('sessionStarted').replace('{name}', result.user.name)); setTimeout(() => { window.location.href = '2.html'; }, 500); } catch (error) { showMessage('login-message', error.message, true); }
 		});
 
 		byId('forgot-button').addEventListener('click', () => {
 			const email = byId('login-email').value.trim();
-			showMessage('login-message', email && email.includes('@') ? 'Si existe una cuenta con ese correo, recibirás instrucciones.' : 'Escribe primero tu correo electrónico.', !email || !email.includes('@'));
+			showMessage('login-message', email && email.includes('@') ? translate('resetSent') : translate('enterEmail'), !email || !email.includes('@'));
 		});
+		applyLanguage('es');
 	</script>
 </body>
 </html>

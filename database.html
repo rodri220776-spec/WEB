@@ -39,20 +39,41 @@
 		.badge.pending { color: #8c6410; background: #fff4d4; }
 		.empty, #error { padding: 24px 20px; color: var(--muted); font-size: 13px; }
 		#error { color: var(--red); background: #fff0ed; }
+		.admin-gate { max-width: 470px; margin: 52px auto; padding: 34px; border: 1px solid var(--line); background: var(--panel); box-shadow: 0 15px 40px rgba(30, 60, 42, .07); }
+		.admin-gate h2 { margin: 0 0 8px; font-size: 28px; }
+		.admin-gate > p { margin: 0 0 24px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+		.admin-gate label { display: block; margin: 0 0 7px; font-size: 11px; font-weight: 700; }
+		.admin-gate input { width: 100%; height: 45px; margin-bottom: 16px; padding: 0 12px; border: 1px solid var(--line); background: #fbfcf9; font: 14px 'Trebuchet MS', sans-serif; }
+		.admin-gate button { width: 100%; }
+		#login-error { min-height: 0; margin: 0 0 12px; color: var(--red); font-size: 12px; }
+		#login-error:empty { display: none; }
+		#admin-dashboard[hidden], .admin-gate[hidden], #logout[hidden] { display: none; }
 		@media (max-width: 700px) { .page { width: min(100% - 24px, 560px); padding-top: 22px; } header { align-items: flex-start; flex-direction: column; } .summary { grid-template-columns: repeat(2, 1fr); } }
 	</style>
 </head>
 <body>
 	<main class="page">
-		<header><div><p class="eyebrow">Panel local</p><h1>Base de datos</h1><p>Consulta visual de los datos guardados en SQLite.</p></div><div class="actions"><button class="secondary" type="button" onclick="location.href='index.html'">Volver a la tienda</button><button type="button" id="refresh">Actualizar</button></div></header>
-		<section class="summary" aria-label="Resumen de la base de datos">
-			<div class="metric"><span>Usuarios</span><strong id="users-count">-</strong></div><div class="metric"><span>Pagos</span><strong id="payments-count">-</strong></div><div class="metric"><span>Sesiones activas</span><strong id="sessions-count">-</strong></div><div class="metric"><span>Verificaciones pendientes</span><strong id="verifications-count">-</strong></div>
+		<header><div><p class="eyebrow">Zona privada · Administrador</p><h1>Administración</h1><p>Gestiona los usuarios, pagos y sesiones de CorreoSeguro.</p></div><div class="actions"><button class="secondary" type="button" onclick="location.href='index.html'">Volver al inicio</button><button type="button" id="refresh" hidden>Actualizar</button><button class="secondary" type="button" id="logout" hidden>Cerrar sesión</button></div></header>
+		<section class="admin-gate" id="admin-gate" aria-labelledby="login-title">
+			<h2 id="login-title">Acceso exclusivo</h2>
+			<p>Inicia sesión con las credenciales de administración para consultar la base de datos.</p>
+			<form id="admin-login-form">
+				<label for="admin-email">Correo de administrador</label><input id="admin-email" type="email" autocomplete="username" required>
+				<label for="admin-password">Contraseña</label><input id="admin-password" type="password" autocomplete="current-password" required>
+				<p id="login-error" role="alert"></p>
+				<button type="submit">Entrar al panel</button>
+			</form>
 		</section>
-		<p id="error" hidden></p>
-		<div class="tables" id="tables"></div>
+		<div id="admin-dashboard" hidden>
+			<section class="summary" aria-label="Resumen de la base de datos">
+				<div class="metric"><span>Usuarios</span><strong id="users-count">-</strong></div><div class="metric"><span>Pagos</span><strong id="payments-count">-</strong></div><div class="metric"><span>Sesiones activas</span><strong id="sessions-count">-</strong></div><div class="metric"><span>Verificaciones pendientes</span><strong id="verifications-count">-</strong></div>
+			</section>
+			<p id="error" hidden></p>
+			<div class="tables" id="tables"></div>
+		</div>
 	</main>
 	<script>
-		const labels = { users: ['Usuarios', ['ID', 'Nombre', 'Correo', 'Verificado', 'Creado', 'Acción']], payments: ['Pagos', ['ID', 'Usuario', 'Importe', 'Método', 'Estado', 'Referencia', 'Fecha', 'Acción']], sessions: ['Sesiones activas', ['Usuario', 'Correo', 'Expira', 'Acción']], verifications: ['Verificaciones pendientes', ['Correo', 'Expira']] };
+		const labels = { users: ['Usuarios', ['ID', 'Nombre', 'Correo', 'Rol', 'Verificado', 'Creado', 'Acción']], payments: ['Pagos', ['ID', 'Usuario', 'Importe', 'Método', 'Estado', 'Referencia', 'Fecha', 'Acción']], sessions: ['Sesiones activas', ['Usuario', 'Correo', 'Expira', 'Acción']], verifications: ['Verificaciones pendientes', ['Correo', 'Expira']] };
 		const escapeHtml = (value) => String(value ?? '').replace(/[&<>'"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[character]));
 		const formatDate = (value) => value ? new Date(value.replace(' ', 'T') + (value.includes('Z') ? '' : 'Z')).toLocaleString('es-ES') : '-';
 		const renderTable = (key, rows) => {
@@ -60,7 +81,7 @@
 			if (!rows.length) return `<section class="table-panel"><div class="panel-heading"><h2>${title}</h2><span>0 registros</span></div><div class="empty">No hay datos en esta tabla.</div></section>`;
 			const cells = rows.map((row) => {
 				const values = key === 'users'
-					? [row.id, row.name, row.email, row.verified ? '<span class="badge">Sí</span>' : '<span class="badge pending">No</span>', formatDate(row.created_at), `<button class="danger" type="button" data-delete-user="${row.id}">Borrar</button>`]
+					? [row.id, row.name, row.email, escapeHtml(row.role), row.verified ? '<span class="badge">Sí</span>' : '<span class="badge pending">No</span>', formatDate(row.created_at), row.role === 'admin' ? '<span class="badge">Protegida</span>' : `<button class="danger" type="button" data-delete-user="${row.id}">Borrar</button>`]
 					: key === 'payments'
 						? [row.id, row.email, (row.amount_cents / 100).toFixed(2) + ' ' + row.currency, escapeHtml(row.payment_method === 'legacy' ? 'Anterior' : row.payment_method === 'bizum' ? 'Bizum' : 'PayPal'), `<span class="badge">${escapeHtml(row.status)}</span>`, row.provider_reference, formatDate(row.created_at), `<button class="danger" type="button" data-delete-payment="${row.id}">Eliminar</button>`]
 						: key === 'sessions'
@@ -73,7 +94,27 @@
 		async function removeRecord(url, message) { if (!confirm(message)) return; const response = await fetch(url, { method: 'DELETE' }); const data = await response.json(); if (!response.ok) throw new Error(data.error); await loadDatabase(); }
 		async function loadDatabase() { const error = document.getElementById('error'); error.hidden = true; try { const response = await fetch('/api/database'); const data = await response.json(); if (!response.ok) throw new Error(data.error); Object.keys(labels).forEach((key) => document.getElementById(key + '-count').textContent = data[key].length); document.getElementById('tables').innerHTML = Object.keys(labels).map((key) => renderTable(key, data[key])).join(''); document.querySelectorAll('[data-delete-user]').forEach((button) => button.addEventListener('click', () => removeRecord('/api/database/users/' + button.dataset.deleteUser, '¿Borrar este usuario y todos sus pagos, verificaciones y sesiones?').catch(showError))); document.querySelectorAll('[data-delete-session]').forEach((button) => button.addEventListener('click', () => removeRecord('/api/database/sessions/' + button.dataset.deleteSession, '¿Cerrar esta sesión activa?').catch(showError))); document.querySelectorAll('[data-delete-payment]').forEach((button) => button.addEventListener('click', () => removeRecord('/api/database/payments/' + button.dataset.deletePayment, '¿Eliminar este pago? Esta acción no se puede deshacer.').catch(showError))); } catch (requestError) { showError(requestError); } }
 		function showError(requestError) { const error = document.getElementById('error'); error.textContent = requestError.message || 'No se pudo cargar la base de datos.'; error.hidden = false; }
-		document.getElementById('refresh').addEventListener('click', loadDatabase); loadDatabase();
+		function showAdminDashboard() { document.getElementById('admin-gate').hidden = true; document.getElementById('admin-dashboard').hidden = false; document.getElementById('refresh').hidden = false; document.getElementById('logout').hidden = false; loadDatabase(); }
+		async function checkAdminSession() { try { const response = await fetch('/api/admin/me'); if (response.ok) showAdminDashboard(); } catch (requestError) { document.getElementById('login-error').textContent = 'No se pudo comprobar la sesión. Recarga la página.'; } }
+		document.getElementById('admin-login-form').addEventListener('submit', async (event) => {
+			event.preventDefault();
+			const error = document.getElementById('login-error');
+			error.textContent = '';
+			try {
+				const response = await fetch('/api/admin/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: document.getElementById('admin-email').value, password: document.getElementById('admin-password').value }) });
+				const data = await response.json();
+				if (!response.ok) throw new Error(data.error || 'No se pudo iniciar sesión.');
+				showAdminDashboard();
+			} catch (requestError) { error.textContent = requestError.message || 'No se pudo iniciar sesión.'; }
+		});
+		document.getElementById('logout').addEventListener('click', async () => {
+			try {
+				const response = await fetch('/api/logout', { method: 'POST' });
+				if (!response.ok) throw new Error('No se pudo cerrar la sesión.');
+				location.reload();
+			} catch (requestError) { showError(requestError); }
+		});
+		document.getElementById('refresh').addEventListener('click', loadDatabase); checkAdminSession();
 	</script>
 </body>
 </html>

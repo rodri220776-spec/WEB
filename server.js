@@ -8,8 +8,9 @@ const { DatabaseSync } = require('node:sqlite');
 const app = express();
 const port = process.env.PORT || 3000;
 const demoMode = process.env.DEMO_MODE === 'true' || process.env.NODE_ENV !== 'production';
-fs.mkdirSync(path.join(__dirname, 'data'), { recursive: true });
-const database = new DatabaseSync(path.join(__dirname, 'data', 'correoseguro.db'));
+const databasePath = process.env.DATABASE_PATH || path.join(__dirname, 'data', 'correoseguro.db');
+fs.mkdirSync(path.dirname(databasePath), { recursive: true });
+const database = new DatabaseSync(databasePath);
 
 database.exec('PRAGMA journal_mode = WAL');
 database.exec(`
@@ -20,6 +21,7 @@ database.exec(`
 		password_hash TEXT NOT NULL,
 		password_salt TEXT NOT NULL,
 		verified INTEGER NOT NULL DEFAULT 0,
+		role TEXT NOT NULL DEFAULT 'user' CHECK(role IN ('user', 'admin')),
 		created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 	);
 	CREATE TABLE IF NOT EXISTS email_verifications (
@@ -81,32 +83,38 @@ database.exec(`
 		FOREIGN KEY (message_id) REFERENCES messages(id) ON DELETE CASCADE
 	);
 `);
+if (!database.prepare('PRAGMA table_info(users)').all().some((column) => column.name === 'role')) database.exec("ALTER TABLE users ADD COLUMN role TEXT NOT NULL DEFAULT 'user' CHECK(role IN ('user', 'admin'))");
 if (!database.prepare('PRAGMA table_info(payments)').all().some((column) => column.name === 'payment_method')) database.exec("ALTER TABLE payments ADD COLUMN payment_method TEXT NOT NULL DEFAULT 'legacy'");
 
 app.use(express.json());
 app.use(cookieParser());
 app.use(express.static(__dirname));
 
-app.get('/api/database', (request, response) => {
-	if (process.env.NODE_ENV === 'production' || !['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(request.ip)) return response.status(403).json({ error: 'Vista disponible solo en desarrollo local.' });
+const adminEmail = String(process.env.ADMIN_EMAIL || '').trim().toLowerCase();
+const adminPassword = process.env.ADMIN_PASSWORD || '';
+function requireAdmin(request, response, next) {
+	const user = currentUser(request);
+	if (!user) return response.status(401).json({ error: 'Inicia sesión como administrador para continuar.' });
+	if (user.role !== 'admin' || user.email !== adminEmail) return response.status(403).json({ error: 'No tienes permiso para acceder a esta sección.' });
+	request.user = user;
+	next();
+}
+
+app.get('/api/database', requireAdmin, (request, response) => {
 	response.json({
-		users: database.prepare('SELECT id, name, email, verified, created_at FROM users ORDER BY id DESC').all(),
+		users: database.prepare('SELECT id, name, email, role, verified, created_at FROM users ORDER BY id DESC').all(),
 		payments: database.prepare('SELECT payments.id, users.email, payments.amount_cents, payments.currency, payments.status, payments.payment_method, payments.provider_reference, payments.created_at FROM payments JOIN users ON users.id = payments.user_id ORDER BY payments.id DESC').all(),
 		sessions: database.prepare('SELECT sessions.rowid AS session_id, sessions.user_id, users.email, datetime(sessions.expires_at / 1000, \'unixepoch\') AS expires_at FROM sessions JOIN users ON users.id = sessions.user_id WHERE sessions.expires_at > ? ORDER BY sessions.expires_at DESC').all(Date.now()),
 		verifications: database.prepare('SELECT users.email, datetime(email_verifications.expires_at / 1000, \'unixepoch\') AS expires_at FROM email_verifications JOIN users ON users.id = email_verifications.user_id ORDER BY email_verifications.id DESC').all()
 	});
 });
 
-const requireLocalAdmin = (request, response, next) => {
-	if (process.env.NODE_ENV === 'production' || !['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(request.ip)) return response.status(403).json({ error: 'Operación disponible solo en desarrollo local.' });
-	next();
-};
-
-app.delete('/api/database/users/:id', requireLocalAdmin, (request, response) => {
+app.delete('/api/database/users/:id', requireAdmin, (request, response) => {
 	const userId = Number(request.params.id);
 	if (!Number.isInteger(userId) || userId < 1) return response.status(400).json({ error: 'Identificador de usuario no válido.' });
-	const user = database.prepare('SELECT id FROM users WHERE id = ?').get(userId);
+	const user = database.prepare('SELECT id, role FROM users WHERE id = ?').get(userId);
 	if (!user) return response.status(404).json({ error: 'Usuario no encontrado.' });
+	if (user.role === 'admin') return response.status(409).json({ error: 'No se puede eliminar la cuenta de administración desde este panel.' });
 	database.prepare('DELETE FROM payments WHERE user_id = ?').run(userId);
 	database.prepare('DELETE FROM subscriptions WHERE user_id = ?').run(userId);
 	database.prepare('DELETE FROM mailbox_items WHERE user_id = ? OR message_id IN (SELECT id FROM messages WHERE sender_user_id = ? OR recipient_user_id = ?)').run(userId, userId, userId);
@@ -117,7 +125,7 @@ app.delete('/api/database/users/:id', requireLocalAdmin, (request, response) => 
 	response.json({ ok: true });
 });
 
-app.delete('/api/database/sessions/:id', requireLocalAdmin, (request, response) => {
+app.delete('/api/database/sessions/:id', requireAdmin, (request, response) => {
 	const sessionId = Number(request.params.id);
 	if (!Number.isInteger(sessionId) || sessionId < 1) return response.status(400).json({ error: 'Identificador de sesión no válido.' });
 	const result = database.prepare('DELETE FROM sessions WHERE rowid = ?').run(sessionId);
@@ -125,7 +133,7 @@ app.delete('/api/database/sessions/:id', requireLocalAdmin, (request, response) 
 	response.json({ ok: true });
 });
 
-app.delete('/api/database/payments/:id', requireLocalAdmin, (request, response) => {
+app.delete('/api/database/payments/:id', requireAdmin, (request, response) => {
 	const paymentId = Number(request.params.id);
 	if (!Number.isInteger(paymentId) || paymentId < 1) return response.status(400).json({ error: 'Identificador de pago no válido.' });
 	const result = database.prepare('DELETE FROM payments WHERE id = ?').run(paymentId);
@@ -141,6 +149,25 @@ const matches = (value, expected, salt) => crypto.timingSafeEqual(Buffer.from(ha
 const tokenHash = (token) => crypto.createHash('sha256').update(token).digest('hex');
 const normalizeEmail = (email) => String(email || '').trim().toLowerCase();
 const makeCode = () => String(crypto.randomInt(100000, 1000000));
+if (process.env.ADMIN_EMAIL || process.env.ADMIN_PASSWORD) {
+	if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(adminEmail) || adminPassword.length < 12) throw new Error('Configura ADMIN_EMAIL y ADMIN_PASSWORD; la contraseña debe tener al menos 12 caracteres.');
+	const admin = database.prepare('SELECT id FROM users WHERE email = ?').get(adminEmail);
+	const passwordData = hash(adminPassword);
+	database.exec('BEGIN IMMEDIATE');
+	try {
+		if (admin) {
+			database.prepare("UPDATE users SET role = 'admin', verified = 1, password_hash = ?, password_salt = ? WHERE id = ?").run(passwordData.hash, passwordData.salt, admin.id);
+			database.prepare('DELETE FROM sessions WHERE user_id = ?').run(admin.id);
+			database.prepare('DELETE FROM email_verifications WHERE user_id = ?').run(admin.id);
+		} else {
+			database.prepare("INSERT INTO users (name, email, password_hash, password_salt, verified, role) VALUES (?, ?, ?, ?, 1, 'admin')").run('Administrador', adminEmail, passwordData.hash, passwordData.salt);
+		}
+		database.exec('COMMIT');
+	} catch (error) {
+		database.exec('ROLLBACK');
+		throw error;
+	}
+}
 const makeSession = (userId, response) => {
 	const token = crypto.randomBytes(32).toString('hex');
 	database.prepare('INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, ?)').run(tokenHash(token), userId, Date.now() + 7 * 24 * 60 * 60 * 1000);
@@ -150,7 +177,7 @@ const makeSession = (userId, response) => {
 const currentUser = (request) => {
 	const token = request.cookies.session;
 	if (!token) return null;
-	return database.prepare(`SELECT users.id, users.name, users.email FROM sessions JOIN users ON users.id = sessions.user_id WHERE sessions.token_hash = ? AND sessions.expires_at > ?`).get(tokenHash(token), Date.now()) || null;
+	return database.prepare(`SELECT users.id, users.name, users.email, users.role FROM sessions JOIN users ON users.id = sessions.user_id WHERE sessions.token_hash = ? AND sessions.expires_at > ?`).get(tokenHash(token), Date.now()) || null;
 };
 const requireUser = (request, response, next) => {
 	const user = currentUser(request);
@@ -208,6 +235,18 @@ app.post('/api/login', (request, response) => {
 	response.json({ user: { name: user.name, email: user.email } });
 });
 
+app.post('/api/admin/login', (request, response) => {
+	if (!adminEmail || !adminPassword) return response.status(503).json({ error: 'El acceso de administrador aún no está configurado.' });
+	const email = normalizeEmail(request.body.email);
+	const user = database.prepare('SELECT id, email, password_hash, password_salt, role FROM users WHERE email = ?').get(adminEmail);
+	if (email !== adminEmail || !user || user.role !== 'admin' || !matches(String(request.body.password || ''), user.password_hash, user.password_salt)) return response.status(401).json({ error: 'El correo o la contraseña de administrador no son correctos.' });
+	const currentToken = request.cookies.session;
+	if (currentToken) database.prepare('DELETE FROM sessions WHERE token_hash = ?').run(tokenHash(currentToken));
+	makeSession(user.id, response);
+	response.json({ ok: true });
+});
+
+app.get('/api/admin/me', requireAdmin, (request, response) => response.json({ user: { name: request.user.name, email: request.user.email } }));
 app.get('/api/me', requireUser, (request, response) => response.json({ user: request.user }));
 app.post('/api/logout', (request, response) => {
 	const token = request.cookies.session;
