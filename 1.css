@@ -183,6 +183,10 @@ input:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(25, 118, 83
 .verification p { margin: 0 auto 20px; color: var(--muted); font: 14px/1.5 'Trebuchet MS', sans-serif; }
 .code-input { max-width: 210px; margin: 0 auto; text-align: center; letter-spacing: .28em; font-size: 22px; }
 .secondary { width: 100%; margin-top: 13px; padding: 13px; border: 1px solid var(--line); color: var(--green); background: transparent; cursor: pointer; font: 700 13px 'Trebuchet MS', sans-serif; }
+.video-showcase { margin-top: 26px; }
+.video-showcase h3 { margin: 0 0 10px; color: var(--ink); font: 700 13px/1.4 'Trebuchet MS', sans-serif; }
+.video-frame { position: relative; width: 100%; overflow: hidden; aspect-ratio: 16 / 9; border: 1px solid var(--line); border-radius: 10px; background: #edf2ef; }
+.video-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .admin-entry { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-top: 34px; padding-top: 18px; color: var(--green-dark); border-top: 1px solid var(--line); font: 700 12px 'Trebuchet MS', sans-serif; text-decoration: none; }
 .admin-entry > span { display: grid; width: 23px; height: 23px; place-items: center; border-radius: 50%; color: var(--green); background: var(--mint); }
 .admin-entry small { width: 100%; margin-left: 30px; color: var(--muted); font-size: 10px; font-weight: 400; }
